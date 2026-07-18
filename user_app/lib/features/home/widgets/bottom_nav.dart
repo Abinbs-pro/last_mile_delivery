@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:user_app/features/home/screens/home_screen.dart';
 import 'package:user_app/features/map/screens/map_screen.dart';
+import 'package:user_app/features/orders/screens/order_history_screen.dart';
 import 'package:user_app/features/profile/screens/profile_screen.dart';
 
 class MainScreen extends StatefulWidget {
@@ -15,7 +16,7 @@ class _MainScreenState extends State<MainScreen> {
 
   final pages = [
     HomePage(),
-    Center(child: Text("Orders")),
+    OrderHistoryScreen(),
     DeliveryMap(),
     CompleteProfileScreen(),
   ];

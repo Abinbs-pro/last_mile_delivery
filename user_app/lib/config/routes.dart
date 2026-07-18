@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:user_app/features/home/screens/home_screen.dart';
 import 'package:user_app/features/home/widgets/bottom_nav.dart';
 import 'package:user_app/features/map/screens/delivery_tracking_screen.dart';
 import 'package:user_app/features/map/screens/pickup_screen.dart';

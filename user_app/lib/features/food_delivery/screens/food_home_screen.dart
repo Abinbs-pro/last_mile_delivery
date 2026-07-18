@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../data/food_data.dart';
 import '../models/food_item.dart';
 import '../providers/cart_provider.dart';
+import '../providers/products_provider.dart';
 import 'cart_screen.dart';
 import 'package:user_app/core/constants/colors.dart';
 
@@ -18,6 +18,15 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
   final ScrollController _scrollController = ScrollController();
 
   @override
+  void initState() {
+    super.initState();
+    // Fetch products on first load
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ProductsProvider>().fetchProducts();
+    });
+  }
+
+  @override
   void dispose() {
     _scrollController.dispose();
     super.dispose();
@@ -28,7 +37,9 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final cart = context.watch<CartProvider>();
-    final filtered = FoodData.getByCategory(_selectedCategory);
+    final productsProvider = context.watch<ProductsProvider>();
+    final filtered = productsProvider.getByCategory(_selectedCategory);
+    final categories = productsProvider.categories;
 
     final bg = theme.scaffoldBackgroundColor;
     final cardColor = theme.cardColor;
@@ -107,7 +118,7 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
           SliverPersistentHeader(
             pinned: true,
             delegate: _CategoryTabDelegate(
-              categories: FoodData.categories,
+              categories: categories.isEmpty ? ['All'] : categories,
               selected: _selectedCategory,
               onSelect: (c) => setState(() => _selectedCategory = c),
               isDark: isDark,
@@ -115,21 +126,174 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
             ),
           ),
 
-          // ── FOOD GRID ────────────────────────────────────
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
-            sliver: SliverList(
-              delegate: SliverChildBuilderDelegate((context, index) {
-                final food = filtered[index];
-                return _FoodCard(
-                  food: food,
-                  isDark: isDark,
-                  cardColor: cardColor,
-                  textColor: textColor,
-                );
-              }, childCount: filtered.length),
+          // ── POPULAR RESTAURANTS ──────────────────────────
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Popular Restaurants',
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () {},
+                        child: const Text('See All'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    height: 180,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        _buildRestaurantCard(
+                          'The Royal Kitchen',
+                          'North Indian • Biryani',
+                          '4.8',
+                          '35 min',
+                          'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400',
+                          isDark,
+                          cardColor,
+                          textColor,
+                        ),
+                        const SizedBox(width: 12),
+                        _buildRestaurantCard(
+                          'Pizza Palace',
+                          'Italian • Fast Food',
+                          '4.6',
+                          '25 min',
+                          'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400',
+                          isDark,
+                          cardColor,
+                          textColor,
+                        ),
+                        const SizedBox(width: 12),
+                        _buildRestaurantCard(
+                          'Burger King',
+                          'American • Burgers',
+                          '4.4',
+                          '20 min',
+                          'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400',
+                          isDark,
+                          cardColor,
+                          textColor,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    'All Food Items',
+                    style: TextStyle(
+                      color: textColor,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
+
+          // ── FOOD GRID ────────────────────────────────────
+          if (productsProvider.isLoading)
+            const SliverFillRemaining(
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (productsProvider.error != null)
+            SliverFillRemaining(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.error_outline,
+                        size: 48,
+                        color: Colors.red,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Error loading products:',
+                        style: TextStyle(
+                          color: textColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        productsProvider.error!,
+                        style: const TextStyle(color: Colors.red, fontSize: 12),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 12),
+                      TextButton.icon(
+                        onPressed: () =>
+                            context.read<ProductsProvider>().fetchProducts(),
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else if (filtered.isEmpty)
+            SliverFillRemaining(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.food_bank_outlined,
+                      size: 48,
+                      color: AppColors.icon,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'No products found in database',
+                      style: TextStyle(
+                        color: textColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: () =>
+                          context.read<ProductsProvider>().fetchProducts(),
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Refresh'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 100),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final food = filtered[index];
+                  return _FoodCard(
+                    food: food,
+                    isDark: isDark,
+                    cardColor: cardColor,
+                    textColor: textColor,
+                  );
+                }, childCount: filtered.length),
+              ),
+            ),
         ],
       ),
 
@@ -186,7 +350,7 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
           const SizedBox(height: 16),
           // Search bar
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
@@ -198,6 +362,111 @@ class _FoodHomeScreenState extends State<FoodHomeScreen> {
                 Text(
                   'Search for food, restaurants...',
                   style: TextStyle(color: AppColors.icon, fontSize: 14),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRestaurantCard(
+    String name,
+    String cuisine,
+    String rating,
+    String time,
+    String imageUrl,
+    bool isDark,
+    Color cardColor,
+    Color textColor,
+  ) {
+    return Container(
+      width: 260,
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: isDark ? Colors.white10 : AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            child: Image.network(
+              imageUrl,
+              height: 110,
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      name,
+                      style: TextStyle(
+                        color: textColor,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.success,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.star, color: Colors.white, size: 10),
+                          const SizedBox(width: 2),
+                          Text(
+                            rating,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Text(
+                      cuisine,
+                      style: const TextStyle(
+                        color: AppColors.darkGrey,
+                        fontSize: 11,
+                      ),
+                    ),
+                    const Spacer(),
+                    const Icon(
+                      Icons.access_time,
+                      color: AppColors.icon,
+                      size: 12,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      time,
+                      style: const TextStyle(
+                        color: AppColors.darkGrey,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -483,15 +752,28 @@ class _FoodCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Expanded(
-                        child: Text(
-                          food.name,
-                          style: TextStyle(
-                            color: textColor,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              food.name,
+                              style: TextStyle(
+                                color: textColor,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            Text(
+                              food.restaurantName,
+                              style: const TextStyle(
+                                color: AppColors.primary,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],

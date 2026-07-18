@@ -27,6 +27,9 @@ class FoodData {
       isVeg: false,
       isBestseller: true,
       prepTime: 35,
+      restaurantName: 'The Royal Kitchen',
+      restaurantLat: 8.5241,
+      restaurantLng: 76.9366,
     ),
     FoodItem(
       id: 'b2',
@@ -40,6 +43,9 @@ class FoodData {
       reviewCount: 1876,
       isVeg: false,
       prepTime: 45,
+      restaurantName: 'The Royal Kitchen',
+      restaurantLat: 8.5241,
+      restaurantLng: 76.9366,
     ),
     FoodItem(
       id: 'b3',
@@ -53,6 +59,9 @@ class FoodData {
       reviewCount: 987,
       isVeg: true,
       prepTime: 30,
+      restaurantName: 'The Royal Kitchen',
+      restaurantLat: 8.5241,
+      restaurantLng: 76.9366,
     ),
 
     // PIZZA
@@ -69,6 +78,9 @@ class FoodData {
       isVeg: true,
       isBestseller: true,
       prepTime: 25,
+      restaurantName: 'Pizza Palace',
+      restaurantLat: 8.5300,
+      restaurantLng: 76.9400,
     ),
     FoodItem(
       id: 'p2',
@@ -82,6 +94,9 @@ class FoodData {
       reviewCount: 2109,
       isVeg: false,
       prepTime: 25,
+      restaurantName: 'Pizza Palace',
+      restaurantLat: 8.5300,
+      restaurantLng: 76.9400,
     ),
     FoodItem(
       id: 'p3',
@@ -95,6 +110,9 @@ class FoodData {
       reviewCount: 1234,
       isVeg: false,
       prepTime: 28,
+      restaurantName: 'Pizza Palace',
+      restaurantLat: 8.5300,
+      restaurantLng: 76.9400,
     ),
 
     // BURGERS
@@ -111,6 +129,9 @@ class FoodData {
       isVeg: false,
       isBestseller: true,
       prepTime: 15,
+      restaurantName: 'Burger King',
+      restaurantLat: 8.5400,
+      restaurantLng: 76.9500,
     ),
     FoodItem(
       id: 'bu2',
@@ -124,6 +145,9 @@ class FoodData {
       reviewCount: 876,
       isVeg: true,
       prepTime: 12,
+      restaurantName: 'Burger King',
+      restaurantLat: 8.5400,
+      restaurantLng: 76.9500,
     ),
 
     // ROLLS
@@ -140,6 +164,9 @@ class FoodData {
       isVeg: false,
       isBestseller: true,
       prepTime: 15,
+      restaurantName: 'Roll Junction',
+      restaurantLat: 8.5500,
+      restaurantLng: 76.9600,
     ),
     FoodItem(
       id: 'r2',
@@ -153,6 +180,9 @@ class FoodData {
       reviewCount: 987,
       isVeg: true,
       prepTime: 12,
+      restaurantName: 'Roll Junction',
+      restaurantLat: 8.5500,
+      restaurantLng: 76.9600,
     ),
 
     // DESSERTS
@@ -169,6 +199,9 @@ class FoodData {
       isVeg: true,
       isBestseller: true,
       prepTime: 5,
+      restaurantName: 'Sweet Tooth',
+      restaurantLat: 8.5600,
+      restaurantLng: 76.9700,
     ),
     FoodItem(
       id: 'd2',
@@ -182,6 +215,9 @@ class FoodData {
       reviewCount: 1432,
       isVeg: true,
       prepTime: 8,
+      restaurantName: 'Sweet Tooth',
+      restaurantLat: 8.5600,
+      restaurantLng: 76.9700,
     ),
 
     // DRINKS
@@ -198,6 +234,9 @@ class FoodData {
       isVeg: true,
       isBestseller: true,
       prepTime: 5,
+      restaurantName: 'Lassi Shop',
+      restaurantLat: 8.5700,
+      restaurantLng: 76.9800,
     ),
     FoodItem(
       id: 'dr2',
@@ -211,6 +250,9 @@ class FoodData {
       reviewCount: 1654,
       isVeg: true,
       prepTime: 5,
+      restaurantName: 'Lassi Shop',
+      restaurantLat: 8.5700,
+      restaurantLng: 76.9800,
     ),
   ];
 

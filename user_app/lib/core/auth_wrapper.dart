@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:user_app/core/services/shared_preferences_service.dart';
 import 'package:user_app/features/auth/screens/login_screen.dart';
 import 'package:user_app/features/auth/screens/onboarding_screen.dart';
-import 'package:user_app/features/home/screens/home_screen.dart';
 import 'package:user_app/features/home/widgets/bottom_nav.dart';
 
 class AuthWrapper extends StatefulWidget {

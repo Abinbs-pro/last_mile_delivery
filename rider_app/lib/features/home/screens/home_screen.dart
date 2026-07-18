@@ -14,6 +14,15 @@ class RiderHomeScreen extends ConsumerStatefulWidget {
 }
 
 class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
+  final Map<String, bool> _loadingOrders = {};
+
+  void _setLoading(String orderId, bool isLoading) {
+    if (mounted) {
+      setState(() {
+        _loadingOrders[orderId] = isLoading;
+      });
+    }
+  }
   @override
   void initState() {
     super.initState();
@@ -22,6 +31,105 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
     Timer.periodic(const Duration(seconds: 5), (_) {
       RiderService.updateLocation(8.5241, 76.9366);
     });
+  }
+
+  Future<void> _handleStatusUpdate(String orderId, String status) async {
+    if (_loadingOrders[orderId] == true) return;
+    
+    _setLoading(orderId, true);
+    try {
+      await RiderService.updateStatus(orderId, status);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Status updated to ${status.replaceAll('_', ' ')}"),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      _setLoading(orderId, false);
+    }
+  }
+
+  Future<void> _handleAcceptOrder(Map<String, dynamic> order) async {
+    final orderId = order['id'].toString();
+    if (_loadingOrders[orderId] == true) return;
+    
+    _setLoading(orderId, true);
+    try {
+      await RiderService.acceptOrder(orderId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Order Accepted. Navigating to restaurant..."),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+
+        // Navigate to navigation screen automatically
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => NavigationScreen(order: order),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      _setLoading(orderId, false);
+    }
+  }
+
+  Future<void> _handleRejectOrder(String orderId) async {
+    if (_loadingOrders[orderId] == true) return;
+
+    _setLoading(orderId, true);
+    try {
+      await RiderService.rejectOrder(orderId);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Order Rejected"),
+            backgroundColor: Colors.orange,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.toString()),
+            backgroundColor: Colors.red,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      _setLoading(orderId, false);
+    }
   }
 
   @override
@@ -242,9 +350,8 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                                 text: "Accept",
                                 icon: Icons.check_circle,
                                 color: Colors.green,
-                                onPressed: () {
-                                  RiderService.acceptOrder(order['id']);
-                                },
+                                isLoading: _loadingOrders[order['id'].toString()] ?? false,
+                                onPressed: () => _handleAcceptOrder(order),
                               ),
                             ),
                             const SizedBox(width: 10),
@@ -253,9 +360,8 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                                 text: "Reject",
                                 icon: Icons.cancel,
                                 color: Colors.red,
-                                onPressed: () {
-                                  RiderService.rejectOrder(order['id']);
-                                },
+                                isLoading: _loadingOrders[order['id'].toString()] ?? false,
+                                onPressed: () => _handleRejectOrder(order['id'].toString()),
                               ),
                             ),
                           ],
@@ -299,35 +405,38 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
                           scrollDirection: Axis.horizontal,
                           child: Row(
                             children: [
-                              _buildActionButton(
-                                text: "Picked Up",
-                                icon: Icons.inventory_2_outlined,
-                                color: Colors.blue,
-                                onPressed: () => RiderService.updateStatus(
-                                  order['id'],
-                                  'picked_up',
+                                _buildActionButton(
+                                  text: "Picked Up",
+                                  icon: Icons.inventory_2_outlined,
+                                  color: Colors.blue,
+                                  isLoading: _loadingOrders[order['id'].toString()] ?? false,
+                                  onPressed: () => _handleStatusUpdate(
+                                    order['id'].toString(),
+                                    'picked_up',
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              _buildActionButton(
-                                text: "In Transit",
-                                icon: Icons.local_shipping_outlined,
-                                color: Colors.orange,
-                                onPressed: () => RiderService.updateStatus(
-                                  order['id'],
-                                  'in_transit',
+                                const SizedBox(width: 10),
+                                _buildActionButton(
+                                  text: "In Transit",
+                                  icon: Icons.local_shipping_outlined,
+                                  color: Colors.orange,
+                                  isLoading: _loadingOrders[order['id'].toString()] ?? false,
+                                  onPressed: () => _handleStatusUpdate(
+                                    order['id'].toString(),
+                                    'in_transit',
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              _buildActionButton(
-                                text: "Delivered",
-                                icon: Icons.check_circle_outline,
-                                color: Colors.green,
-                                onPressed: () => RiderService.updateStatus(
-                                  order['id'],
-                                  'delivered',
+                                const SizedBox(width: 10),
+                                _buildActionButton(
+                                  text: "Delivered",
+                                  icon: Icons.check_circle_outline,
+                                  color: Colors.green,
+                                  isLoading: _loadingOrders[order['id'].toString()] ?? false,
+                                  onPressed: () => _handleStatusUpdate(
+                                    order['id'].toString(),
+                                    'delivered',
+                                  ),
                                 ),
-                              ),
                             ],
                           ),
                         ),
@@ -358,6 +467,7 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
     required IconData icon,
     required Color color,
     required VoidCallback onPressed,
+    bool isLoading = false,
   }) {
     return ElevatedButton.icon(
       style: ElevatedButton.styleFrom(
@@ -367,9 +477,23 @@ class _RiderHomeScreenState extends ConsumerState<RiderHomeScreen> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       ),
-      onPressed: onPressed,
-      icon: Icon(icon, size: 18),
-      label: Text(text, style: const TextStyle(fontWeight: FontWeight.bold)),
+      onPressed: isLoading ? null : onPressed,
+      icon: isLoading
+          ? SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(color),
+              ),
+            )
+          : Icon(icon, size: 18),
+      label: Text(
+        isLoading ? "Processing..." : text,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+      ),
     );
   }
+
+
 }

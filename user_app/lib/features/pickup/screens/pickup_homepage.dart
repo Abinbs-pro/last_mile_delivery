@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'dart:math' as math;
 
 class PickupApp extends StatelessWidget {
@@ -820,7 +819,7 @@ class _BookPickupTabState extends State<BookPickupTab> {
               Switch(
                 value: _scheduledPickup,
                 onChanged: (v) => setState(() => _scheduledPickup = v),
-                activeColor: kBrand,
+                activeThumbColor: kBrand,
               ),
             ],
           ),

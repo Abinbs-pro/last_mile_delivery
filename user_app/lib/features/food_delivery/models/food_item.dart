@@ -10,6 +10,9 @@ class FoodItem {
   final bool isVeg;
   final bool isBestseller;
   final int prepTime; // minutes
+  final String restaurantName;
+  final double restaurantLat;
+  final double restaurantLng;
 
   const FoodItem({
     required this.id,
@@ -23,6 +26,9 @@ class FoodItem {
     required this.isVeg,
     this.isBestseller = false,
     required this.prepTime,
+    required this.restaurantName,
+    required this.restaurantLat,
+    required this.restaurantLng,
   });
 }
 
